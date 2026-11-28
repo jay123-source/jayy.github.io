@@ -1,7 +1,0 @@
-/target/
-/.vscode/
-/.idea/
-/.github/modernize/
-.env
-.env.*
-*.log

@@ -1,7 +1,0 @@
-CREATE TABLE app_user (id UUID PRIMARY KEY, username VARCHAR(80) NOT NULL UNIQUE, password_hash VARCHAR(100) NOT NULL, role VARCHAR(20) NOT NULL);
-CREATE TABLE wallet (id UUID PRIMARY KEY, owner_id UUID NOT NULL REFERENCES app_user(id), currency CHAR(3) NOT NULL, balance NUMERIC(19,2) NOT NULL DEFAULT 0 CHECK (balance >= 0), UNIQUE(owner_id,currency));
-CREATE TABLE transfer (id UUID PRIMARY KEY, idempotency_key VARCHAR(120) NOT NULL UNIQUE, from_wallet UUID NOT NULL REFERENCES wallet(id), to_wallet UUID NOT NULL REFERENCES wallet(id), amount NUMERIC(19,2) NOT NULL CHECK (amount > 0), currency CHAR(3) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
-CREATE TABLE ledger_entry (id BIGSERIAL PRIMARY KEY, transfer_id UUID NOT NULL REFERENCES transfer(id), wallet_id UUID NOT NULL REFERENCES wallet(id), amount NUMERIC(19,2) NOT NULL, currency CHAR(3) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
-CREATE INDEX ledger_wallet_time_idx ON ledger_entry(wallet_id,created_at DESC);
-CREATE TABLE audit_log (id BIGSERIAL PRIMARY KEY, actor VARCHAR(80) NOT NULL, action VARCHAR(80) NOT NULL, target VARCHAR(120) NOT NULL, details JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
-CREATE TABLE webhook_event (id UUID PRIMARY KEY, provider VARCHAR(40) NOT NULL, provider_event_id VARCHAR(160) NOT NULL, payload JSONB NOT NULL, received_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(provider,provider_event_id));
