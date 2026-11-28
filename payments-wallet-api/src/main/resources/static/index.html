@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f2">
+  <meta name="description" content="A friendly local demo of safe wallet transfers and payment webhooks.">
+  <title>Ledger Lab — Wallet API Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/checks.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Ledger Lab home"><span class="brand-mark">L</span><span>ledger<span class="brand-light">lab</span></span></a>
+      <div class="workspace-label">LOCAL DEMO</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="active" href="#top"><span class="nav-icon">⌂</span>Overview</a>
+        <a href="#transfer"><span class="nav-icon">⇄</span>Send money</a>
+        <a href="#webhook"><span class="nav-icon">↯</span>Payment updates</a>
+        <a href="#safety-checks"><span class="nav-icon">✓</span>Safety checks</a>
+      </nav>
+      <div class="sidebar-note"><span class="note-icon">✳</span><strong>Money should add up.</strong><p>Every transfer has a matching debit and credit. This demo makes that idea visible.</p></div>
+      <div class="sidebar-bottom"><span class="online-dot"></span> Running on your computer <span class="local-tag">LOCAL</span></div>
+    </aside>
+
+    <main id="top" class="main-content">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <strong>Wallet overview</strong></div><div class="topbar-right"><span id="api-state" class="api-state checking"><i></i><span>Checking service…</span></span><button class="icon-button" id="refresh-health" aria-label="Refresh service status" title="Refresh status">↻</button><div class="avatar">JD</div></div></header>
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div><p class="overline">A FRIENDLY LOOK AT FINTECH</p><h1>Money moves.<br><span>Every cent stays accounted for.</span></h1><p class="intro">Explore how a wallet API moves money safely, prevents duplicate payments, and checks payment updates. You’re using sample data in a local demo.</p></div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="coin coin-back">₦</div><div class="coin coin-front"><span>₦</span><small>NGN</small></div><span class="spark spark-one">✳</span><span class="spark spark-two">✦</span></div>
+        </section>
+
+        <section class="section-heading"><div><p class="overline">YOUR SAMPLE WALLETS</p><h2>Two wallets, one shared ledger</h2></div><span class="sample-badge"><i></i> Sample balances</span></section>
+        <section class="wallet-grid" aria-label="Sample wallets">
+          <article class="wallet-card sender-card"><div class="wallet-head"><span class="wallet-icon sender-icon">↗</span><span class="wallet-kind">SENDER</span><span class="wallet-menu">•••</span></div><p class="owner-name">Amara Okafor</p><p class="wallet-caption">Everyday wallet <span>· NGN</span></p><div class="balance-line"><span>₦</span><strong id="sender-balance">100,000.00</strong></div><div class="wallet-foot"><span class="wallet-id">WALLET · <code>…aaaa</code></span><span class="balance-up">● Ready</span></div></article>
+          <article class="wallet-card recipient-card"><div class="wallet-head"><span class="wallet-icon recipient-icon">↙</span><span class="wallet-kind">RECIPIENT</span><span class="wallet-menu">•••</span></div><p class="owner-name">Tunde Bello</p><p class="wallet-caption">Everyday wallet <span>· NGN</span></p><div class="balance-line"><span>₦</span><strong id="recipient-balance">25,000.00</strong></div><div class="wallet-foot"><span class="wallet-id">WALLET · <code>…bbbb</code></span><span class="balance-up">● Ready</span></div></article>
+          <article class="integrity-card"><div class="integrity-top"><span class="integrity-icon">✓</span><span class="sample-badge">LEDGER RULE</span></div><h3>Both sides always balance</h3><p>When ₦1,000 leaves Amara’s wallet, the ledger records −₦1,000 there and +₦1,000 for Tunde.</p><div class="balance-equation"><span>− ₦1,000</span><b>+</b><span>+ ₦1,000</span><strong>= ₦0</strong></div><div class="integrity-foot"><span>DOUBLE-ENTRY BOOKKEEPING</span><span class="foot-check">● Balanced</span></div></article>
+        </section>
+
+        <section class="section-heading action-heading"><div><p class="overline">TRY THE DEMO</p><h2>See the safeguards in action</h2></div><p class="section-aside">These actions use sample wallets and a local database. No real money moves.</p></section>
+        <section class="action-grid">
+          <article class="panel transfer-panel" id="transfer"><div class="panel-title"><span class="panel-icon transfer-icon">⇄</span><div><h3>Send a sample transfer</h3><p>Move a small amount between the demo wallets.</p></div></div>
+            <form id="transfer-form"><label for="amount">Amount <span>NGN</span></label><div class="amount-input"><span>₦</span><input id="amount" name="amount" type="number" min="1" max="10000" step="0.01" value="1000" required><small>NGN</small></div><div class="transfer-route"><div><span class="route-dot from-dot"></span><span>From</span><strong>Amara’s wallet</strong></div><span class="route-arrow">↓</span><div><span class="route-dot to-dot"></span><span>To</span><strong>Tunde’s wallet</strong></div></div><button class="primary-button" type="submit"><span>Send sample transfer</span><span>↗</span></button><p class="helper">A unique request key protects against accidental duplicate sends.</p></form>
+            <div class="result-box" id="transfer-result" role="status" aria-live="polite" hidden></div>
+          </article>
+
+          <article class="panel webhook-panel" id="webhook"><div class="panel-title"><span class="panel-icon webhook-icon">↯</span><div><h3>Check a payment update</h3><p>Simulate a payment provider notifying your app.</p></div></div><div class="webhook-illustration"><div class="provider-pill"><span class="provider-mark">P</span><span>Payment provider</span></div><div class="webhook-line"><i></i><span>signed update</span><i></i></div><div class="app-pill"><span class="app-mark">L</span><span>Your wallet app</span><b>✓</b></div></div><p class="webhook-copy">The app checks a digital signature before accepting the update. Repeated event IDs are only recorded once.</p><button class="secondary-button" id="webhook-button" type="button"><span>Send a test payment update</span><span>↗</span></button><p class="helper">Uses a built-in local demo signature. It does not contact Paystack.</p><div class="result-box" id="webhook-result" role="status" aria-live="polite" hidden></div></article>
+        </section>
+
+        <section class="section-heading action-heading" id="safety-checks"><div><p class="overline">PROVE THE SAFEGUARDS</p><h2>Try the security and reliability checks</h2></div><a class="docs-link" href="/swagger-ui/index.html">OpenAPI docs ↗</a></section>
+        <section class="checks-grid" aria-label="Security and reliability checks">
+          <article class="panel check-panel"><span class="check-number">01 / ACCESS CONTROL</span><h3>Role-based access</h3><p>Customers should be blocked from admin tools. Admins should be allowed in.</p><button class="secondary-button check-button" id="roles-button" type="button">Check customer and admin access <span>→</span></button><div class="result-box" id="roles-result" role="status" aria-live="polite" hidden></div></article>
+          <article class="panel check-panel"><span class="check-number">02 / THROTTLING</span><h3>Rate limiting</h3><p>Send a short burst of requests and see when the API returns “slow down” (HTTP 429).</p><button class="secondary-button check-button" id="rate-button" type="button">Run rate-limit check <span>→</span></button><div class="result-box" id="rate-result" role="status" aria-live="polite" hidden></div><p class="helper">This intentionally uses your local request allowance; the limit resets within a minute.</p></article>
+          <article class="panel check-panel"><span class="check-number">03 / AUDIT TRAIL</span><h3>Recent admin activity</h3><p>After a transfer, inspect who performed it and the recorded action.</p><button class="secondary-button check-button" id="audit-button" type="button">View recent audit entries <span>→</span></button><div class="result-box audit-result" id="audit-result" role="status" aria-live="polite" hidden></div></article>
+          <article class="panel check-panel run-panel"><span class="check-number">04 / AUTOMATED VERIFICATION</span><h3>Run the engineering checks</h3><p>These run from the project terminal, not inside the browser.</p><div class="run-command"><span>Integration tests · PostgreSQL Testcontainers</span><code>mvn test</code></div><div class="run-command"><span>Load test · requires k6</span><code>k6 run load-test.js</code></div><p class="helper">k6 prints throughput, request rate, failures, and latency percentiles in the terminal.</p></article>
+        </section>
+
+        <section class="how-it-works"><div><p class="overline">WHY THESE SAFEGUARDS MATTER</p><h2>Built for the moments that<br>can’t go wrong.</h2></div><div class="safeguard-list"><article><span>01</span><div><h3>No accidental double charges</h3><p>Retrying the same request key returns the original transfer instead of moving money twice.</p></div><span class="safeguard-check">✓</span></article><article><span>02</span><div><h3>No spending money you don’t have</h3><p>The balance is checked and locked while the transfer is recorded.</p></div><span class="safeguard-check">✓</span></article><article><span>03</span><div><h3>A clear record on both wallets</h3><p>Each transfer writes equal and opposite ledger entries in one database transaction.</p></div><span class="safeguard-check">✓</span></article></div></section>
+        <footer class="footer"><span><span class="brand-mark small">L</span> Ledger Lab</span><span>Educational sandbox · No real money involved</span><a href="/swagger-ui/index.html">Technical API docs ↗</a></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
