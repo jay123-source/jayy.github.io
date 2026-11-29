@@ -241,6 +241,7 @@
     save();renderAll();toast('Workspace settings saved for this demo');
   });
   $('#all-activity').addEventListener('click',notifications);
+  $('#modal-close').addEventListener('click',closeModal);
   $('#modal').addEventListener('click',event=>{if(event.target===$('#modal'))closeModal();});
   $('#modal-form').addEventListener('submit',event=>{if(event.submitter?.classList.contains('modal-close'))return;event.preventDefault();closeModal();});
   $('#today').textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date()).toUpperCase();

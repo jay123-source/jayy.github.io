@@ -7,7 +7,7 @@
   <title>TenantFlow — Small-business invoicing workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css"><script src="app.js?v=active-customer-popup-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=active-customer-popup-1"><script src="app.js?v=modal-close-1" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -47,5 +47,5 @@
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
   </div>
-  <dialog id="modal" class="modal"><form method="dialog" id="modal-form"><button class="modal-close" aria-label="Close">×</button><div id="modal-content"></div></form></dialog>
+  <dialog id="modal" class="modal"><form method="dialog" id="modal-form"><button type="button" class="modal-close" id="modal-close" data-action="modal-close" aria-label="Close dialog">×</button><div id="modal-content"></div></form></dialog>
 </body></html>
