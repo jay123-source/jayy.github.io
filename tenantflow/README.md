@@ -1,6 +1,6 @@
 # TenantFlow
 
-A small-business invoicing workspace demo with a professional slate and evergreen visual system. The dashboard includes workspace switching, invoice and customer workflows, team roles, subscription states, activity notifications, CSV exports, and responsive layouts.
+A small-business invoicing workspace demo with an indigo operations desk template with cool neutrals and restrained persimmon accents. The dashboard includes workspace switching, invoice and customer workflows, team roles, subscription states, activity notifications, CSV exports, and responsive layouts.
 
 **Live preview:** [Open TenantFlow](https://jay123-source.github.io/jayy.github.io/tenantflow/)
 
