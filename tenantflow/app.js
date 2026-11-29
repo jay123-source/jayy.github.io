@@ -46,7 +46,7 @@
   const activityRow = item => `<article class="activity-item"><div class="activity-avatar ${esc(item.tone)}">${esc(item.icon)}</div><div><b>${esc(item.title)}</b><p>${esc(item.detail)}</p></div><time>${esc(item.time||'Just now')}</time></article>`;
   const addActivity = (title,detail,icon,tone) => {
     const label=title.toLowerCase();
-    const preference=label.includes('customer')?'customerUpdates':label.includes('teammate')||label.includes('member')?'teamUpdates':label.includes('paid')||label.includes('overdue')||label.includes('payment')?'paymentUpdates':null;
+    const preference=label.includes('customer')?'customerUpdates':label.includes('teammate')||label.includes('member')?'teamUpdates':label.includes('created')&&label.includes('invoice')?'invoiceUpdates':label.includes('paid')||label.includes('overdue')||label.includes('payment')?'paymentUpdates':null;
     if(preference&&state.preferences?.[preference]===false)return;
     state.activity.unshift({title,detail,icon,tone,time:'Just now'}); state.activity=state.activity.slice(0,30);
   };
