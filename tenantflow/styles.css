@@ -25,6 +25,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* TenantFlow v2 — indigo operations desk */
+a,.brand{text-decoration:none}
+.brand{color:#f8f8fc}
+.brand-mark{position:relative;overflow:hidden;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#6871f0,#454dba);box-shadow:0 3px 9px rgba(79,87,214,.35);letter-spacing:-.8px}
+.brand-monogram{font:700 10px/1 var(--sans);letter-spacing:-.7px;color:#fff}
+.brand-mark .brand-monogram{color:#fff}
+.brand-mark i{position:absolute;width:7px;height:7px;right:4px;bottom:4px;border-radius:2px;background:#ffad7b;transform:rotate(45deg)}
 :root{--bg:#f3f4f8;--paper:#fff;--ink:#191d32;--sub:#747b91;--line:#e2e5ee;--green:#5159d6;--green-dark:#292f76;--green-soft:#e9eaff;--amber:#c96d42;--amber-soft:#faece5;--blue:#4c7fa7;--violet:#8270b3;--sans:'DM Sans',sans-serif;--display:'Sora',sans-serif;--surface-shadow:0 10px 28px rgba(31,39,82,.07)}
 body{background:radial-gradient(ellipse at 86% 0%,rgba(98,105,220,.07),transparent 28%),var(--bg);color:var(--ink)}
 .sidebar{width:100%;height:72px;min-height:72px;position:sticky;inset:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:14px;padding:0 28px;background:#191d32;border:0;border-bottom:1px solid #30344c;box-shadow:0 6px 22px rgba(19,23,44,.14);z-index:8;transform:none}
