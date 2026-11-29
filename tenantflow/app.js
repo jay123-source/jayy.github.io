@@ -261,8 +261,8 @@
   $('#org-switcher').addEventListener('click',switchOrg);$('#upgrade-small').addEventListener('click',upgrade);$('#upgrade-settings').addEventListener('click',upgrade);
   $('#invite-member').addEventListener('click',inviteMember);$('#new-customer').addEventListener('click',addCustomer);
   $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-  $('.more-button').addEventListener('click',profileMenu);$('.icon-button').addEventListener('click',notifications);
-  $('.top-avatar').addEventListener('click',profileMenu);$('.profile-avatar').addEventListener('click',profileMenu);$('.brand').addEventListener('click',event=>{event.preventDefault();go('dashboard');});
+  $('.icon-button').addEventListener('click',notifications);
+  $('.top-avatar').addEventListener('click',profileMenu);$('.brand').addEventListener('click',event=>{event.preventDefault();go('dashboard');});
   $$('.filter-tab').forEach(tab=>tab.addEventListener('click',()=>{$$('.filter-tab').forEach(item=>item.classList.toggle('selected',item===tab));renderInvoiceList();}));
   $('#invoice-search').addEventListener('input',renderInvoiceList);
   $('#customer-search').addEventListener('input',event=>renderCustomers(event.target.value));
