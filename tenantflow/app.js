@@ -238,5 +238,10 @@
   $('#modal').addEventListener('click',event=>{if(event.target===$('#modal'))closeModal();});
   $('#modal-form').addEventListener('submit',event=>{if(event.submitter?.classList.contains('modal-close'))return;event.preventDefault();closeModal();});
   $('#today').textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date()).toUpperCase();
-  const initial=location.hash.slice(1);renderAll();if(['dashboard','invoices','customers','team','settings'].includes(initial))go(initial);updateChart(Number($('#chart-range').value));
+  const pageNames=['dashboard','invoices','customers','team','settings'];
+  const initial=location.hash.slice(1);renderAll();if(pageNames.includes(initial))go(initial);updateChart(Number($('#chart-range').value));
+  window.addEventListener('hashchange',()=>{
+    const page=location.hash.slice(1);
+    if(pageNames.includes(page)&&$(`#page-${page}`)?.classList.contains('hidden'))go(page);
+  });
 })();
