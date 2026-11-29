@@ -6,6 +6,7 @@
     businessEmail: 'hello@fieldnote.studio', businessPhone:'', businessAddress:'', currency: 'NGN', profileName: 'Justin K.',
     invoicePrefix:'INV',invoiceTerms:14,invoiceNote:'',remindersEnabled:false,
     preferences:{paymentUpdates:true,customerUpdates:true,teamUpdates:true},
+    personalPrefs:{startPage:'dashboard',compactTables:false},
     invoices: [
       { id:'INV-2025-019', name:'Northern Goods', initials:'NG', date:'Jun 23, 2025', amount:425000, status:'Awaiting payment', tone:'amber' },
       { id:'INV-2025-018', name:'Olivia Studio', initials:'OS', date:'Jun 22, 2025', amount:180000, status:'Paid', tone:'green' },
@@ -102,6 +103,9 @@
     $('.breadcrumbs>span:first-child').textContent=state.org;
     $$('.subpage .date-line').forEach(el=>{if(el.textContent==='FIELDNOTE STUDIO')el.textContent=state.org.toUpperCase();});
     $('.profile-name b').textContent=state.profileName;
+    $('.profile-name small').textContent=state.members[0]?.[3]||'Member';
+    $('.top-avatar').textContent=initials(state.profileName);$('.profile-avatar').textContent=initials(state.profileName);
+    document.body.classList.toggle('compact-tables',Boolean(state.personalPrefs?.compactTables));
     $('.team-caption').textContent=`Manage access to ${state.org}.`;
     $('.plan-card button').innerHTML=state.plan==='Free plan'?'Explore plans <span>↗</span>':'Manage plan <span>↗</span>';
     $('.team-summary .panel:nth-child(2) strong').innerHTML=`${state.members[0]?.[3]||'Member'} <small>your role</small>`;
@@ -138,7 +142,15 @@
     modal(`<p class="date-line">WORKSPACE SWITCHER</p><h2>Choose a workspace</h2><p>Each sample workspace keeps its own demo data in this browser.</p><div class="org-menu"><button class="org-option" data-action="switch-org" data-org="Fieldnote Studio"><span class="org-avatar">F</span><span><b>Fieldnote Studio</b><small>Owner workspace</small></span></button><button class="org-option" data-action="switch-org" data-org="Sunday Market"><span class="org-avatar" style="background:#dce8e5;color:#365d58">S</span><span><b>Sunday Market</b><small>Admin workspace</small></span></button></div>`);
   }
   function profileMenu() {
-    modal(`<p class="date-line">PROFILE</p><h2>${esc(state.profileName)}</h2><p>Owner · ${esc(state.org)}</p><div class="profile-menu"><button type="button" data-action="edit-profile">Edit profile</button><button type="button" data-action="switch-workspace">Switch workspace</button><button type="button" data-action="reset-demo">Reset this workspace demo</button></div><p class="billing-note">Demo data is saved only in this browser.</p>`);
+    const member=state.members[0],role=member?.[3]||'Member',email=member?.[2]||'';
+    modal(`<p class="date-line">YOUR ACCOUNT</p><div class="account-summary"><span class="account-avatar">${esc(initials(state.profileName))}</span><div><h2>${esc(state.profileName)}</h2><p>${esc(email)}</p></div><span class="role-tag">${esc(role)}</span></div><div class="account-workspace"><span class="org-avatar">${esc(initials(state.org)[0]||'W')}</span><span><small>ACTIVE WORKSPACE</small><b>${esc(state.org)}</b></span><span class="plan-chip">${esc(state.plan)}</span></div><div class="profile-menu"><button type="button" data-action="edit-profile"><span class="account-action-icon">◉</span><span><b>Edit profile</b><small>Name and work email</small></span><span class="account-arrow">›</span></button><button type="button" data-action="account-preferences"><span class="account-action-icon">⚙</span><span><b>Account preferences</b><small>Start page and table density</small></span><span class="account-arrow">›</span></button><button type="button" data-action="account-workspace-settings"><span class="account-action-icon">▤</span><span><b>Workspace settings</b><small>Business details and preferences</small></span><span class="account-arrow">›</span></button><button type="button" data-action="account-team"><span class="account-action-icon">♧</span><span><b>Team &amp; access</b><small>People in this workspace</small></span><span class="account-arrow">›</span></button><button type="button" data-action="switch-workspace"><span class="account-action-icon">⇄</span><span><b>Switch workspace</b><small>Choose another demo workspace</small></span><span class="account-arrow">›</span></button><button type="button" data-action="account-help"><span class="account-action-icon">?</span><span><b>Help &amp; preview info</b><small>Shortcuts and demo limits</small></span><span class="account-arrow">›</span></button></div><button type="button" class="account-reset" data-action="reset-demo">Restore sample workspace</button><p class="billing-note account-note">This preview keeps your demo data in this browser only.</p>`);
+  }
+  function accountPreferences() {
+    const prefs=state.personalPrefs||{startPage:'dashboard',compactTables:false};
+    modal(`<p class="date-line">YOUR ACCOUNT</p><h2>Account preferences</h2><p>Choose how TenantFlow opens and how much detail tables show.</p><label>Starting page<select id="start-page"><option value="dashboard" ${prefs.startPage==='dashboard'?'selected':''}>Overview</option><option value="invoices" ${prefs.startPage==='invoices'?'selected':''}>Invoices</option><option value="customers" ${prefs.startPage==='customers'?'selected':''}>Customers</option></select></label><label class="setting-check"><input id="compact-tables" type="checkbox" ${prefs.compactTables?'checked':''}><span><b>Compact table rows</b><small>Fit more invoices and customers on screen.</small></span></label><button class="button button-primary" type="button" data-action="save-account-preferences">Save preferences</button>`);
+  }
+  function accountHelp() {
+    modal(`<p class="date-line">HELP &amp; PREVIEW INFO</p><h2>Quick navigation</h2><div class="shortcut-list"><div><kbd>G</kbd><span>then</span><kbd>O</kbd><b>Overview</b></div><div><kbd>G</kbd><span>then</span><kbd>I</kbd><b>Invoices</b></div><div><kbd>G</kbd><span>then</span><kbd>C</kbd><b>Customers</b></div><div><kbd>G</kbd><span>then</span><kbd>T</kbd><b>Team</b></div><div><kbd>G</kbd><span>then</span><kbd>S</kbd><b>Settings</b></div></div><p class="preview-info">This public preview stores records in this browser. Sign-in, shared team access, real billing and email delivery are not connected.</p><button type="button" class="button button-quiet" data-action="modal-close">Close</button>`);
   }
   function customerActions(email) {
     const customer=state.customers.find(item=>item.email===email);if(!customer)return;
@@ -226,12 +238,16 @@
       modal(`<p class="date-line">PROFILE</p><h2>Update profile</h2><label>Your name<input id="edit-profile-name" value="${esc(state.profileName)}"></label><label>Work email<input id="edit-profile-email" type="email" value="${esc(state.members[0]?.[2]||'justin@fieldnote.studio')}"></label><button class="button button-primary" type="button" data-action="save-profile">Save profile</button>`);
     }
     if(action==='save-profile'){const name=$('#edit-profile-name').value.trim(),email=$('#edit-profile-email').value.trim();if(!name||!email.includes('@')){toast('Enter your name and a valid email');return;}state.profileName=name;if(state.members[0]){state.members[0][1]=name;state.members[0][2]=email;state.members[0][0]=initials(name);}save();renderAll();closeModal();toast('Profile updated for this demo');}
-    if(action==='reset-demo'){
-      localStorage.removeItem(orgKey(state.org));const name=state.org;state=loadOrg(name);renderAll();closeModal();toast('Sample data restored for this workspace');
-    }
+    if(action==='reset-demo')modal(`<p class="date-line">WORKSPACE DATA</p><h2>Restore sample workspace?</h2><p>This replaces the saved ${esc(state.org)} records and preferences in this browser with the original demo data.</p><div class="modal-actions"><button type="button" class="button button-primary" data-action="confirm-profile-reset">Restore sample workspace</button><button type="button" class="button button-quiet" data-action="modal-close">Cancel</button></div>`);
+    if(action==='confirm-profile-reset'){localStorage.removeItem(orgKey(state.org));const name=state.org;state=loadOrg(name);renderAll();closeModal();toast('Sample data restored for this workspace');}
     if(action==='confirm-settings-reset'){localStorage.removeItem(orgKey(state.org));const name=state.org;state=loadOrg(name);renderAll();closeModal();toast('Sample workspace restored');}
+    if(action==='account-preferences')accountPreferences();
+    if(action==='save-account-preferences'){state.personalPrefs={startPage:$('#start-page').value,compactTables:$('#compact-tables').checked};save();document.body.classList.toggle('compact-tables',state.personalPrefs.compactTables);closeModal();toast('Account preferences saved');}
+    if(action==='account-workspace-settings'){closeModal();go('settings');}
+    if(action==='account-team'){closeModal();go('team');}
+    if(action==='account-help')accountHelp();
     if(action==='save-member-role'){
-      const member=state.members[Number(target.dataset.index)];if(member){member[3]=$('#member-role').value;save();renderTeam();closeModal();toast('Workspace role updated in this demo');}
+      const member=state.members[Number(target.dataset.index)];if(member){member[3]=$('#member-role').value;addActivity('Team member role updated',member[1],'♧','activity-blue');save();renderTeam();closeModal();toast('Workspace role updated in this demo');}
     }
     if(action==='remove-member'){state.members.splice(Number(target.dataset.index),1);save();renderTeam();closeModal();toast('Teammate removed from this demo');}
     if(action==='export-invoices')exportCsv('invoices');
@@ -270,7 +286,14 @@
   $('#modal-form').addEventListener('submit',event=>{if(event.submitter?.classList.contains('modal-close'))return;event.preventDefault();closeModal();});
   $('#today').textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date()).toUpperCase();
   const pageNames=['dashboard','invoices','customers','team','settings'];
-  const initial=location.hash.slice(1);renderAll();if(pageNames.includes(initial))go(initial);updateChart(Number($('#chart-range').value));
+  const initial=location.hash.slice(1);renderAll();if(pageNames.includes(initial))go(initial);else if(pageNames.includes(state.personalPrefs?.startPage))go(state.personalPrefs.startPage);updateChart(Number($('#chart-range').value));
+  let waitingForGo=false,shortcutTimeout;
+  document.addEventListener('keydown',event=>{
+    if(event.target.closest('input,textarea,select,[contenteditable="true"]')||$('#modal').open)return;
+    if(event.key==='?'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();accountHelp();return;}
+    if(event.key.toLowerCase()==='g'&&!event.ctrlKey&&!event.metaKey){waitingForGo=true;clearTimeout(shortcutTimeout);shortcutTimeout=setTimeout(()=>waitingForGo=false,1200);return;}
+    if(waitingForGo){const routes={o:'dashboard',i:'invoices',c:'customers',t:'team',s:'settings'};waitingForGo=false;clearTimeout(shortcutTimeout);if(routes[event.key.toLowerCase()]){event.preventDefault();go(routes[event.key.toLowerCase()]);}}
+  });
   window.addEventListener('hashchange',()=>{
     const page=location.hash.slice(1);
     if(pageNames.includes(page)&&$(`#page-${page}`)?.classList.contains('hidden'))go(page);
