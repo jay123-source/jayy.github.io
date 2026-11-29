@@ -35,7 +35,7 @@
   let state = loadOrg('Fieldnote Studio');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const currencyCodes = {NGN:'en-NG',USD:'en-US',GBP:'en-GB'};
-  const money = value => new Intl.NumberFormat(currencyCodes[state.currency] || 'en-NG',{style:'currency',currency:state.currency,maximumFractionDigits:0}).format(Number(value)||0);
+  const money = value => new Intl.NumberFormat(currencyCodes[state.currency] || 'en-NG',{style:'currency',currency:state.currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
   const save = () => localStorage.setItem(orgKey(state.org),JSON.stringify(state));
   const initials = name => String(name).trim().split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase();
   const toast = message => { const node=$('#toast'); node.textContent=message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>node.classList.remove('show'),2800); };
@@ -128,7 +128,7 @@
   function createInvoice() {
     if(!state.customers.length){modal('<p class="date-line">NEW INVOICE</p><h2>Add a customer first</h2><p>Invoices need a customer. Add one, then come back here.</p><button type="button" class="button button-primary" data-action="modal-add-customer">Add customer</button>');return;}
     const due=new Date();due.setDate(due.getDate()+Number(state.invoiceTerms||14));
-    modal(`<p class="date-line">NEW INVOICE</p><h2>Create an invoice</h2><p>Build a clear request for one of your customers.</p><label>Customer<select id="invoice-customer"><option value="">Choose a customer</option>${state.customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label><label>Amount (${esc(state.currency)})<input id="invoice-amount" inputmode="numeric" type="number" min="1" placeholder="250000" required></label><label>Due date<input id="invoice-due" type="date" value="${due.toISOString().slice(0,10)}"></label><p class="invoice-default-note">${esc(state.invoiceNote||'')}</p><button type="button" class="button button-primary" data-action="create-invoice-confirm">Create invoice</button>`);
+    modal(`<p class="date-line">NEW INVOICE</p><h2>Create an invoice</h2><p>Build a clear request for one of your customers.</p><label>Customer<select id="invoice-customer"><option value="">Choose a customer</option>${state.customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label><label>Amount (${esc(state.currency)})<input id="invoice-amount" inputmode="decimal" type="number" min="0.01" step="0.01" placeholder="250000.00" required><small>Enter the amount including kobo or cents, if needed.</small></label><label>Due date<input id="invoice-due" type="date" value="${due.toISOString().slice(0,10)}"></label><p class="invoice-default-note">${esc(state.invoiceNote||'')}</p><button type="button" class="button button-primary" data-action="create-invoice-confirm">Create invoice</button>`);
   }
   function addCustomer() { modal('<p class="date-line">NEW CUSTOMER</p><h2>Add a customer</h2><p>Keep customer contacts and invoices together.</p><label>Customer name<input id="customer-name" placeholder="Business or person"></label><label>Email address<input id="customer-email" type="email" placeholder="hello@business.com"></label><button type="button" class="button button-primary" data-action="customer-confirm">Add customer</button>'); }
   function inviteMember() {
