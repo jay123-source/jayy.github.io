@@ -3,7 +3,9 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const seed = {
     org: 'Fieldnote Studio', plan: 'Free plan', sent: 18, revenue: 2840000,
-    businessEmail: 'hello@fieldnote.studio', currency: 'NGN', profileName: 'Justin K.',
+    businessEmail: 'hello@fieldnote.studio', businessPhone:'', businessAddress:'', currency: 'NGN', profileName: 'Justin K.',
+    invoicePrefix:'INV',invoiceTerms:14,invoiceNote:'',remindersEnabled:false,
+    preferences:{paymentUpdates:true,customerUpdates:true,teamUpdates:true},
     invoices: [
       { id:'INV-2025-019', name:'Northern Goods', initials:'NG', date:'Jun 23, 2025', amount:425000, status:'Awaiting payment', tone:'amber' },
       { id:'INV-2025-018', name:'Olivia Studio', initials:'OS', date:'Jun 22, 2025', amount:180000, status:'Paid', tone:'green' },
@@ -42,7 +44,12 @@
   const statusClass = status => status==='Paid'?'paid':status==='Overdue'?'overdue':'awaiting';
   const invoiceRow = invoice => `<tr><td>${esc(invoice.id)}</td><td><div class="customer-cell">${avatar(invoice.initials,invoice.tone)}<b>${esc(invoice.name)}</b></div></td><td>${esc(invoice.date)}</td><td>${money(invoice.amount)}</td><td><span class="status ${statusClass(invoice.status)}">${esc(invoice.status)}</span></td><td><button class="row-more" data-action="invoice-actions" data-id="${esc(invoice.id)}" aria-label="Actions for ${esc(invoice.id)}">···</button></td></tr>`;
   const activityRow = item => `<article class="activity-item"><div class="activity-avatar ${esc(item.tone)}">${esc(item.icon)}</div><div><b>${esc(item.title)}</b><p>${esc(item.detail)}</p></div><time>${esc(item.time||'Just now')}</time></article>`;
-  const addActivity = (title,detail,icon,tone) => { state.activity.unshift({title,detail,icon,tone,time:'Just now'}); state.activity=state.activity.slice(0,30); };
+  const addActivity = (title,detail,icon,tone) => {
+    const label=title.toLowerCase();
+    const preference=label.includes('customer')?'customerUpdates':label.includes('teammate')||label.includes('member')?'teamUpdates':label.includes('paid')||label.includes('overdue')||label.includes('payment')?'paymentUpdates':null;
+    if(preference&&state.preferences?.[preference]===false)return;
+    state.activity.unshift({title,detail,icon,tone,time:'Just now'}); state.activity=state.activity.slice(0,30);
+  };
 
   function renderInvoices() {
     $('#invoice-rows').innerHTML=state.invoices.slice(0,4).map(invoiceRow).join('')||'<tr><td colspan="6">No invoices yet. Create your first one to get started.</td></tr>';
@@ -88,6 +95,10 @@
     $('#org-name').textContent=state.org; $('.org-copy small').textContent=state.plan;
     $('#plan-name').textContent=state.plan; $('#business-input').value=state.org;
     $('#business-email').value=state.businessEmail; $('#currency-select').value=state.currency;
+    $('#business-phone').value=state.businessPhone||''; $('#business-address').value=state.businessAddress||'';
+    $('#invoice-prefix').value=state.invoicePrefix||'INV'; $('#invoice-terms').value=String(state.invoiceTerms||14);
+    $('#invoice-note').value=state.invoiceNote||''; $('#reminders-enabled').checked=Boolean(state.remindersEnabled);
+    $$('[data-pref]').forEach(input=>input.checked=state.preferences?.[input.dataset.pref]!==false);
     $('.breadcrumbs>span:first-child').textContent=state.org;
     $$('.subpage .date-line').forEach(el=>{if(el.textContent==='FIELDNOTE STUDIO')el.textContent=state.org.toUpperCase();});
     $('.profile-name b').textContent=state.profileName;
@@ -112,7 +123,8 @@
   }
   function createInvoice() {
     if(!state.customers.length){modal('<p class="date-line">NEW INVOICE</p><h2>Add a customer first</h2><p>Invoices need a customer. Add one, then come back here.</p><button type="button" class="button button-primary" data-action="modal-add-customer">Add customer</button>');return;}
-    modal(`<p class="date-line">NEW INVOICE</p><h2>Create an invoice</h2><p>Build a clear request for one of your customers.</p><label>Customer<select id="invoice-customer"><option value="">Choose a customer</option>${state.customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label><label>Amount (${esc(state.currency)})<input id="invoice-amount" inputmode="numeric" type="number" min="1" placeholder="250000" required></label><label>Due date<input id="invoice-due" type="date"></label><button type="button" class="button button-primary" data-action="create-invoice-confirm">Create invoice</button>`);
+    const due=new Date();due.setDate(due.getDate()+Number(state.invoiceTerms||14));
+    modal(`<p class="date-line">NEW INVOICE</p><h2>Create an invoice</h2><p>Build a clear request for one of your customers.</p><label>Customer<select id="invoice-customer"><option value="">Choose a customer</option>${state.customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label><label>Amount (${esc(state.currency)})<input id="invoice-amount" inputmode="numeric" type="number" min="1" placeholder="250000" required></label><label>Due date<input id="invoice-due" type="date" value="${due.toISOString().slice(0,10)}"></label><p class="invoice-default-note">${esc(state.invoiceNote||'')}</p><button type="button" class="button button-primary" data-action="create-invoice-confirm">Create invoice</button>`);
   }
   function addCustomer() { modal('<p class="date-line">NEW CUSTOMER</p><h2>Add a customer</h2><p>Keep customer contacts and invoices together.</p><label>Customer name<input id="customer-name" placeholder="Business or person"></label><label>Email address<input id="customer-email" type="email" placeholder="hello@business.com"></label><button type="button" class="button button-primary" data-action="customer-confirm">Add customer</button>'); }
   function inviteMember() {
@@ -146,6 +158,10 @@
     const blob=new Blob([[fields.join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${state.org.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${type}.csv`;link.click();URL.revokeObjectURL(url);toast(`${type==='invoices'?'Invoice':'Customer'} CSV exported`);
   }
+  function exportWorkspace() {
+    const payload={exportedAt:new Date().toISOString(),workspace:state.org,records:{invoices:state.invoices,customers:state.customers,team:state.members,activity:state.activity},settings:{businessEmail:state.businessEmail,businessPhone:state.businessPhone,businessAddress:state.businessAddress,currency:state.currency,invoicePrefix:state.invoicePrefix,invoiceTerms:state.invoiceTerms,invoiceNote:state.invoiceNote,remindersEnabled:state.remindersEnabled,preferences:state.preferences}};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${state.org.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-workspace.json`;link.click();URL.revokeObjectURL(url);toast('Workspace backup downloaded');
+  }
   function updateChart(months) {
     const six=[42,39,44,35,37,30],twelve=[48,53,44,57,49,60,52,42,47,31,35,18];
     const values=months===12?twelve:six, coords=values.map((v,i)=>[i*660/(values.length-1),v*2]);
@@ -174,9 +190,9 @@
       const name=$('#invoice-customer').value,amount=Number($('#invoice-amount').value);
       if(!name||!amount||amount<1){toast('Choose a customer and enter a valid amount');return;}
       if(state.sent >= (state.plan==='Free plan'?25:state.plan==='Starter'?100:100000)){toast('Plan invoice limit reached. Explore a plan to continue.');return;}
-      const customer=state.customers.find(c=>c.name===name),num=Math.max(0,...state.invoices.map(i=>Number(i.id.slice(-3))||0))+1,invoiceId=`INV-2026-${String(num).padStart(3,'0')}`;
-      state.invoices.unshift({id:invoiceId,name,initials:customer.initials,date:new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}),amount,status:'Awaiting payment',tone:customer.tone});state.sent++;
-      addActivity('Invoice created',`${invoiceId} · ${name}`,'▤','activity-violet');save();renderAll();closeModal();go('invoices');toast(`${invoiceId} created · reminder queued in this demo`);
+      const customer=state.customers.find(c=>c.name===name),num=Math.max(0,...state.invoices.map(i=>Number(i.id.slice(-3))||0))+1,invoiceId=`${(state.invoicePrefix||'INV').toUpperCase()}-2026-${String(num).padStart(3,'0')}`;
+      state.invoices.unshift({id:invoiceId,name,initials:customer.initials,date:new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}),dueDate:$('#invoice-due').value,note:state.invoiceNote||'',amount,status:'Awaiting payment',tone:customer.tone});state.sent++;
+      addActivity('Invoice created',`${invoiceId} · ${name}`,'▤','activity-violet');if(state.remindersEnabled)addActivity('Payment reminder queued',`${invoiceId} · due ${$('#invoice-due').value}`,'◷','activity-amber');save();renderAll();closeModal();go('invoices');toast(state.remindersEnabled?`${invoiceId} created · demo reminder queued`:`${invoiceId} created`);
     }
     if(action==='save-invoice-status'){
       const invoice=state.invoices.find(i=>i.id===id);if(invoice){invoice.status=$('#status-select').value;if(invoice.status==='Paid')state.revenue+=invoice.amount;addActivity(`Invoice ${invoice.status.toLowerCase()}`,`${invoice.id} · ${invoice.name}`,'✓','activity-green');save();renderAll();closeModal();toast('Invoice status updated');}
@@ -213,6 +229,7 @@
     if(action==='reset-demo'){
       localStorage.removeItem(orgKey(state.org));const name=state.org;state=loadOrg(name);renderAll();closeModal();toast('Sample data restored for this workspace');
     }
+    if(action==='confirm-settings-reset'){localStorage.removeItem(orgKey(state.org));const name=state.org;state=loadOrg(name);renderAll();closeModal();toast('Sample workspace restored');}
     if(action==='save-member-role'){
       const member=state.members[Number(target.dataset.index)];if(member){member[3]=$('#member-role').value;save();renderTeam();closeModal();toast('Workspace role updated in this demo');}
     }
@@ -236,10 +253,17 @@
   $('#chart-range').addEventListener('change',event=>updateChart(Number(event.target.value)));
   $('#save-settings').addEventListener('click',()=>{
     const name=$('#business-input').value.trim(),email=$('#business-email').value.trim();if(!name||!email.includes('@')){toast('Enter a workspace name and valid email');return;}
-    const previous=state.org;state.org=name;state.businessEmail=email;state.currency=$('#currency-select').value;
+    const previous=state.org;state.org=name;state.businessEmail=email;state.businessPhone=$('#business-phone').value.trim();state.businessAddress=$('#business-address').value.trim();state.currency=$('#currency-select').value;
     if(previous!==name){localStorage.removeItem(orgKey(previous));}
     save();renderAll();toast('Workspace settings saved for this demo');
   });
+  $('#save-preferences').addEventListener('click',()=>{
+    const prefix=$('#invoice-prefix').value.trim().replace(/[^a-z0-9-]/gi,'').slice(0,8).toUpperCase();if(!prefix){toast('Enter a short invoice prefix');return;}
+    state.invoicePrefix=prefix;state.invoiceTerms=Number($('#invoice-terms').value);state.invoiceNote=$('#invoice-note').value.trim();state.remindersEnabled=$('#reminders-enabled').checked;save();toast('Invoice defaults saved for this workspace');
+  });
+  $('#save-notifications').addEventListener('click',()=>{state.preferences=Object.fromEntries($$('[data-pref]').map(input=>[input.dataset.pref,input.checked]));save();toast('Notification preferences saved');});
+  $('#export-workspace').addEventListener('click',exportWorkspace);
+  $('#reset-workspace').addEventListener('click',()=>modal(`<p class="date-line">WORKSPACE DATA</p><h2>Restore sample data?</h2><p>This replaces this browser’s ${esc(state.org)} demo records and preferences with the original sample workspace.</p><div class="modal-actions"><button type="button" class="button button-primary" data-action="confirm-settings-reset">Restore sample data</button><button type="button" class="button button-quiet" data-action="modal-close">Keep my data</button></div>`));
   $('#all-activity').addEventListener('click',notifications);
   $('#modal-close').addEventListener('click',closeModal);
   $('#modal').addEventListener('click',event=>{if(event.target===$('#modal'))closeModal();});
