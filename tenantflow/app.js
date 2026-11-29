@@ -132,6 +132,10 @@
     const customer=state.customers.find(item=>item.email===email);if(!customer)return;
     modal(`<p class="date-line">CUSTOMER</p><h2>${esc(customer.name)}</h2><p>${esc(customer.email)}</p><p>${customer.invoices} invoices · ${money(customer.value)} lifetime value</p><div class="modal-actions"><button type="button" class="button button-primary" data-action="customer-invoice" data-email="${esc(email)}">Create invoice</button><button type="button" class="button button-quiet" data-action="edit-customer" data-email="${esc(email)}">Edit details</button><button type="button" class="button button-quiet" data-action="delete-customer" data-email="${esc(email)}">Remove customer</button></div>`);
   }
+  function activeCustomers() {
+    const rows=state.customers.map(customer=>`<button type="button" class="active-customer-row" data-action="customer-actions" data-email="${esc(customer.email)}">${avatar(customer.initials,customer.tone)}<span class="active-customer-copy"><b>${esc(customer.name)}</b><small>${esc(customer.email)}</small></span><span class="active-customer-meta"><b>${esc(customer.active||'Recently active')}</b><small>${customer.invoices} invoice${customer.invoices===1?'':'s'} · ${money(customer.value)}</small></span><span class="active-customer-arrow" aria-hidden="true">›</span></button>`).join('');
+    modal(`<p class="date-line">CUSTOMER OVERVIEW</p><h2>Active customers <span class="modal-count">${state.customers.length}</span></h2><p>Customers with activity in ${esc(state.org)}. Select one to view their details.</p><div class="active-customer-list">${rows||'<p class="empty-state">No customers yet. Add a customer to see them here.</p>'}</div><button type="button" class="button button-quiet" data-action="modal-close">Close</button>`);
+  }
   function teamActions(index) {
     const member=state.members[index];if(!member)return;
     modal(`<p class="date-line">TEAM ACCESS</p><h2>${esc(member[1])}</h2><p>${esc(member[2])}</p><label>Workspace role<select id="member-role"><option ${member[3]==='Member'?'selected':''}>Member</option><option ${member[3]==='Admin'?'selected':''}>Admin</option><option ${member[3]==='Owner'?'selected':''}>Owner</option></select></label><div class="modal-actions"><button type="button" class="button button-primary" data-action="save-member-role" data-index="${index}">Save role</button>${member[3]==='Owner'?'':`<button type="button" class="button button-quiet" data-action="remove-member" data-index="${index}">Remove member</button>`}</div>`);
@@ -162,6 +166,7 @@
     const target=event.target.closest('[data-action]'), id=target.dataset.id;
     if(action==='invoice-actions')invoiceActions(id);
     if(action==='customer-actions')customerActions(target.dataset.email);
+    if(action==='active-customers')activeCustomers();
     if(action==='team-actions')teamActions(Number(target.dataset.index));
     if(action==='modal-close')closeModal();
     if(action==='modal-add-customer'){closeModal();addCustomer();}
@@ -219,6 +224,7 @@
   $$('.nav-item').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();go(link.dataset.page);}));
   $$('[data-goto]').forEach(button=>button.addEventListener('click',()=>go(button.dataset.goto)));
   $('#new-invoice').addEventListener('click',createInvoice);$('#new-invoice-alt').addEventListener('click',createInvoice);
+  $('.customer-stat').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activeCustomers();}});
   $('#org-switcher').addEventListener('click',switchOrg);$('#upgrade-small').addEventListener('click',upgrade);$('#upgrade-settings').addEventListener('click',upgrade);
   $('#invite-member').addEventListener('click',inviteMember);$('#new-customer').addEventListener('click',addCustomer);
   $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
